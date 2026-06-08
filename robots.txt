@@ -1,0 +1,7 @@
+User-Agent: *
+Allow: /
+Disallow: /api/
+Disallow: /preview-versions/
+
+Host: https://wdyziweidoushu666.com
+Sitemap: https://wdyziweidoushu666.com/sitemap.xml
