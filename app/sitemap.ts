@@ -11,6 +11,9 @@ import type { MetadataRoute } from 'next';
 import { ALL_BOOKS } from '@/lib/classics';
 import { getAllKnowledgeRoutes } from '@/lib/seo/knowledge';
 
+// 静态导出（output: 'export'）要求 metadata 路由强制静态生成
+export const dynamic = 'force-static';
+
 const BASE_URL = 'https://wdyziweidoushu666.com';
 
 export default function sitemap(): MetadataRoute.Sitemap {

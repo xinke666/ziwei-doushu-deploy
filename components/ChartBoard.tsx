@@ -11,6 +11,13 @@ interface ChartBoardProps {
   onStarSelect?: (star: Star, palace: Palace) => void;
   onPalaceSelect?: (palace: Palace) => void;
   onSiHuaClick?: (starName: string, siHua: string, view: TimeView) => void;
+  // 受控时间视图（由父组件 / TopBar 驱动）；不传则组件自管理
+  view?: TimeView;
+  liunianYear?: number;
+  onViewChange?: (view: TimeView) => void;
+  onYearChange?: (year: number) => void;
+  // 隐藏内置 TimeNav（当时间导航已由外部 TopBar 提供时）
+  hideTimeNav?: boolean;
 }
 
 const BRANCH_GRID_POS: Record<number, [number, number]> = {
@@ -52,10 +59,26 @@ function getSanFangSiZheng(branch: number): [number, number, number, number] {
 
 const ANIMATION_ORDER = [5, 6, 7, 8, 9, 10, 11, 0, 1, 2, 3, 4];
 
-export default function ChartBoard({ chart, onStarSelect, onPalaceSelect, onSiHuaClick }: ChartBoardProps) {
+export default function ChartBoard({
+  chart,
+  onStarSelect,
+  onPalaceSelect,
+  onSiHuaClick,
+  view: viewProp,
+  liunianYear: liunianYearProp,
+  onViewChange,
+  onYearChange,
+  hideTimeNav,
+}: ChartBoardProps) {
   const [selectedBranch, setSelectedBranch] = useState<number | null>(null);
-  const [timeView, setTimeView] = useState<TimeView>('mingpan');
-  const [liunianYear, setLiunianYear] = useState<number>(new Date().getFullYear());
+  const [timeViewState, setTimeViewState] = useState<TimeView>('mingpan');
+  const [liunianYearState, setLiunianYearState] = useState<number>(new Date().getFullYear());
+
+  // 受控优先：父组件传入则用父值，否则用内部状态
+  const timeView = viewProp ?? timeViewState;
+  const liunianYear = liunianYearProp ?? liunianYearState;
+  const setTimeView = (v: TimeView) => { setTimeViewState(v); onViewChange?.(v); };
+  const setLiunianYear = (y: number) => { setLiunianYearState(y); onYearChange?.(y); };
 
   const palaceMap: Record<number, Palace> = {};
   chart.palaces.forEach(p => { palaceMap[p.branch] = p; });
@@ -89,14 +112,16 @@ export default function ChartBoard({ chart, onStarSelect, onPalaceSelect, onSiHu
 
   return (
     <div className="w-full select-none">
-      {/* 时间导航轴 */}
-      <TimeNav
-        chart={chart}
-        view={timeView}
-        liunianYear={liunianYear}
-        onViewChange={setTimeView}
-        onYearChange={setLiunianYear}
-      />
+      {/* 时间导航轴（外部已提供 TopBar 时隐藏） */}
+      {!hideTimeNav && (
+        <TimeNav
+          chart={chart}
+          view={timeView}
+          liunianYear={liunianYear}
+          onViewChange={setTimeView}
+          onYearChange={setLiunianYear}
+        />
+      )}
 
       {/* 命盘标题 */}
       <motion.div
